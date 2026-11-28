@@ -29,7 +29,7 @@ test('table navigation follows the request mount while model identifiers keep th
 {control}
 <!--END-->
 </body></html>`)
-		config.container.file = require('node:path').relative(require('@itrocks/app-dir').appDir, container)
+		config.container.file = '/' + container
 		for (const prefix of ['', '/admin', '/customer']) {
 			const core = new Request('GET', 'https', 'example.test', 443, '/customer/list', {}, {}, {}, {}, undefined, prefix)
 			const data = { control: '<a href="/customer">Customers</a>' }

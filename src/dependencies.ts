@@ -4,6 +4,7 @@ initLazyLoading()
 import { Action }                           from '@itrocks/action'
 import { Request }                          from '@itrocks/action-request'
 import { appDir }                           from '@itrocks/app-dir'
+import { resolveFilePath }                  from '@itrocks/app-dir'
 import { fileOf }                           from '@itrocks/class-file'
 import { isAnyFunction }                    from '@itrocks/class-type'
 import { isAnyType }                        from '@itrocks/class-type'
@@ -138,7 +139,7 @@ export function bind()
 		)
 
 		return this.htmlResponse(
-			await template.parseFile(templateFile, contained && join(appDir, config.container.file)),
+			await template.parseFile(templateFile, contained && resolveFilePath(appDir, config.container.file)),
 			statusCode,
 			headers
 		)
@@ -153,7 +154,7 @@ function configContainerData()
 		if (!(typeof value === 'string') || !'@./'.includes(value[0])) continue
 		const [script, exportName] = value.split(':')
 		const path                 = script.startsWith('/')
-			? join(appDir, script)
+			? resolveFilePath(appDir, script)
 			: script
 		const module   = require(path)
 		const exported = (exportName === undefined)

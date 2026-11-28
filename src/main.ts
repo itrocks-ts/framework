@@ -4,6 +4,7 @@ import { actionRequestDependsOn } from '@itrocks/action-request'
 import { InvalidSelectionError }  from '@itrocks/action-request'
 import { Request }                from '@itrocks/action-request'
 import { appDir }                 from '@itrocks/app-dir'
+import { resolveFilePath }        from '@itrocks/app-dir'
 import { isAnyType }              from '@itrocks/class-type'
 import { config }                 from '@itrocks/config'
 import { FastifyServer }          from '@itrocks/fastify'
@@ -121,7 +122,7 @@ export async function run()
 	})
 	bindListSelection({ runList: execute, transaction: sessionTransaction })
 
-	const sessionStore = new FileStore(normalize(join(appDir, config.session.path)))
+	const sessionStore = new FileStore(resolveFilePath(appDir, config.session.path))
 	sessionDependsOn({ store: sessionStore })
 
 	const server = new FastifyServer({
