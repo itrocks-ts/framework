@@ -1,5 +1,6 @@
 import '@itrocks/class-file/automation'
 
+import { appDir }          from '@itrocks/app-dir'
 import { compose }         from '@itrocks/compose'
 import { config }          from '@itrocks/config'
 import { scanConfigFiles } from '@itrocks/config'
@@ -19,10 +20,7 @@ export function beforeFrameworkRun(initializer: FrameworkInitializer): void
 }
 
 scanConfigFiles().then(async () => {
-	const frameworkCompose = {
-		'@itrocks/store:Store': '/store-representative:Store'
-	}
-	compose(__dirname, Object.assign(frameworkCompose, config.compose))
+	compose(appDir, config.compose ?? {})
 	require('@itrocks/default-action-workflow').build()
 	require('./dependencies').bind()
 	for (const initializer of initializers) await initializer()

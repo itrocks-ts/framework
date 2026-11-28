@@ -150,10 +150,15 @@ function configContainerData()
 {
 	const configContainerData = config.container?.data ?? {}
 	for (const [name, value] of Object.entries(configContainerData)) {
-		if (!(typeof value === 'string') || !'@.'.includes(value[0])) continue
-		const exported = value.includes(':')
-			? require(value.split(':')[0])[value.split(':')[1]]
-			: (require(value).default ?? Object.values(require(value))[0])
+		if (!(typeof value === 'string') || !'@./'.includes(value[0])) continue
+		const [script, exportName] = value.split(':')
+		const path                 = script.startsWith('/')
+			? join(appDir, script)
+			: script
+		const module   = require(path)
+		const exported = (exportName === undefined)
+			? (module.default ?? Object.values(module)[0])
+			: module[exportName]
 		configContainerData[name] =
 			isAnyFunction(exported) ? exported(config[name])     :
 			isAnyType(exported)     ? new exported(config[name]) :

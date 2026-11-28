@@ -1,7 +1,8 @@
 compose:
-  '@itrocks/reflect:ReflectClass':    '@itrocks/framework:ReflectClass'
-  '@itrocks/reflect:ReflectProperty': '@itrocks/framework:ReflectProperty'
-  '@itrocks/template:Template':       '@itrocks/template-insight:Template'
+  '@itrocks/reflect:ReflectClass':    './cjs/reflect-class'
+  '@itrocks/reflect:ReflectProperty': './cjs/reflect-property'
+  '@itrocks/store:Store':             './cjs/store-representative'
+  '@itrocks/template:Template':       '@itrocks/template-insight'
 
 server:
   host: 127.0.0.1
