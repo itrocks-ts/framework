@@ -93,6 +93,7 @@
 		"docs/sql-projection.md",
 		"docs/sql-relationships.md",
 		"cjs",
+		"form-sync.css",
 		"!*.map",
 		"*.csv",
 		"*.d.ts",
@@ -124,5 +125,5 @@
 		"build:test": "tsc -p test/tsconfig.json",
 		"test": "npm run build && npm run build:test && node --test test/*.test.js test/*.test.mjs"
 	},
-	"version": "0.25.0"
+	"version": "0.26.0"
 }

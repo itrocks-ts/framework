@@ -31,6 +31,7 @@ interface SyncAdapter
 }
 
 const browserScript = '/@itrocks/framework/form-sync.js'
+const browserStyle  = '/@itrocks/framework/form-sync.css'
 const sessionKey    = 'itrocksFormSync'
 const syncClient    = '/@itrocks/sync/dist/client/index.js'
 
@@ -70,9 +71,11 @@ export function prepareFormSync(sessionSecret: string, scripts: typeof frontScri
 	const { sync }: SyncAdapter = load('@itrocks/sync/fastify')
 	const replaySecret          = createHmac('sha256', sessionSecret).update('itrocks:form-sync').digest('hex')
 
-	config.container       ??= {}
-	const existing           = config.container.scripts ?? []
-	config.container.scripts = [...new Set([...existing, browserScript])]
+	config.container ??= {}
+	const scriptsBefore = config.container.scripts     ?? []
+	const stylesBefore  = config.container.styleSheets ?? []
+	config.container.scripts     = [...new Set([...scriptsBefore, browserScript])]
+	config.container.styleSheets = [...new Set([...stylesBefore, browserStyle])]
 	scripts.push(browserScript, syncClient)
 
 	return server => {

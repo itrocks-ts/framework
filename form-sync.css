@@ -1,0 +1,22 @@
+form[data-action="edit"] > header:has(> ul.general.actions + .sync-participants:not(:empty)) {
+	display: grid;
+	grid-template-columns: minmax(min-content, max-content) minmax(min-content, 1fr);
+}
+
+form[data-action="edit"] > header:has(> ul.general.actions + .sync-participants:not(:empty)) > h2 {
+	grid-column: 1 / -1;
+}
+
+form[data-action="edit"] > header > ul.general.actions + .sync-participants {
+	align-content: center;
+	border-bottom: 1px solid #ccc;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+	justify-content: flex-end;
+	padding: 5px;
+}
+
+form[data-action="edit"] > header > ul.general.actions + .sync-participants:empty {
+	display: none;
+}

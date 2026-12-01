@@ -1,10 +1,27 @@
+import { build }    from '@itrocks/build/build.js'
 import { RowNames } from '@itrocks/edit-components/row-names.js'
 
-const componentRows = 'table.component-table[data-row-token] > tbody'
-const linkedObjects = 'ul[data-type=objects]'
-const rowKey        = ':scope > .row-selection > input[type="hidden"][name$=".id"]'
-const syncClient    = new URL('../sync/dist/client/index.js', import.meta.url).href
-const { cursor, defaultPlugins, range, sync } = await import(syncClient)
+const actionsSelector    = '> header > ul.general.actions'
+const componentRows      = 'table.component-table[data-row-token] > tbody'
+const linkedObjects      = 'ul[data-type=objects]'
+const participantsClass  = 'sync-participants'
+const recordEditor       = 'form[data-action="edit"][data-route][data-id]'
+const rowKey             = ':scope > .row-selection > input[type="hidden"][name$=".id"]'
+const syncClient         = new URL('../sync/dist/client/index.js', import.meta.url).href
+
+const { cursor, defaultPlugins, presence, range, sync } = await import(syncClient)
+const plugins = [...defaultPlugins(), cursor(), range()]
+
+if (typeof presence === 'function') {
+	build<HTMLUListElement>(`${recordEditor} ${actionsSelector}`, actions => {
+		if (actions.nextElementSibling?.classList.contains(participantsClass)) return
+
+		const participants = actions.ownerDocument.createElement('div')
+		participants.className = participantsClass
+		actions.after(participants)
+	})
+	plugins.push(presence({ selector: `:scope ${actionsSelector} + div.${participantsClass}` }))
+}
 
 sync({
 	collections: [{
@@ -22,8 +39,8 @@ sync({
 		selector: `input[data-type=object], ${linkedObjects} > li > input:not([type=hidden])`,
 		applied: renderLinkedInput
 	},
-	plugins:  [...defaultPlugins(), cursor(), range()],
-	selector: 'form[data-action="edit"][data-route][data-id]',
+	plugins,
+	selector: recordEditor,
 	server:   new URL('../sync', import.meta.url),
 	session:  sessionOf
 })

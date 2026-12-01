@@ -29,6 +29,8 @@ The editor highlights the field another window is focused on, including windows 
 account. The outline follows the nearest bordered element, table cell or list item. The badge shows the user's
 initials. Hover over it to see the name.
 Text inputs and contenteditable controls also show remote cursors and selections in the participant's colour.
+With `@itrocks/sync` 0.7 or later, the toolbar shows badges for the other people editing the same record,
+using the same initials and colours as the focus indicators.
 
 Set `sync.enabled: false` to disable the integration. If the reverse proxy preserves a public prefix such
 as `/my-app`, configure the exact forwarded WebSocket path as `sync.path: /my-app/@itrocks/sync`.
