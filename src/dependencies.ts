@@ -46,13 +46,14 @@ import { join }                             from 'node:path'
 import { normalize }                        from 'node:path'
 
 // Load the composed Template before adapters that also import it.
-import { editComponents }                   from '@itrocks/edit-components'
-import { outputComponents }                 from '@itrocks/edit-components'
-import { bindCustomList }                   from './custom-list'
-import { configureLanguages }               from './language'
-import { bindPropertySelect }               from './property-select'
-import { formControlDependsOn }             from './reflect-property'
-import { bindSqlProjection }                from './sql-projection'
+import { editComponents }       from '@itrocks/edit-components'
+import { outputComponents }     from '@itrocks/edit-components'
+import { bindCustomList }       from './custom-list'
+import { allowFormSync }        from './form-sync'
+import { configureLanguages }   from './language'
+import { bindPropertySelect }   from './property-select'
+import { formControlDependsOn } from './reflect-property'
+import { bindSqlProjection }    from './sql-projection'
 
 async function propertyOutput<T extends object>(object: T, property: keyof T): Promise<string>
 {
@@ -138,11 +139,11 @@ export function bind()
 			'data-custom-list-route', 'data-fetch', 'data-feed', 'data-href', 'data-link', 'data-route'
 		)
 
-		return this.htmlResponse(
-			await template.parseFile(templateFile, contained && resolveFilePath(appDir, config.container.file)),
-			statusCode,
-			headers
-		)
+		const html = await template.parseFile(templateFile, contained && resolveFilePath(appDir, config.container.file))
+		if (statusCode === 200) {
+			await allowFormSync(request, data)
+		}
+		return this.htmlResponse(html, statusCode, headers)
 	}
 
 }

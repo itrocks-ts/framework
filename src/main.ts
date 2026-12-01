@@ -21,6 +21,7 @@ import { lang }                   from '@itrocks/translate'
 import { randomBytes }            from 'node:crypto'
 import { join }                   from 'node:path'
 import { normalize }              from 'node:path'
+import { prepareFormSync }        from './form-sync'
 import { withRequestLanguage }    from './language'
 import { servers }                from './servers'
 
@@ -125,6 +126,7 @@ export async function run()
 	const sessionStore = new FileStore(resolveFilePath(appDir, config.session.path))
 	sessionDependsOn({ store: sessionStore })
 
+	const secret = config.session.secret ?? config.secret ?? ephemeralSessionSecret
 	const server = new FastifyServer({
 		assetPath: appDir,
 		cookie:    config.session.cookie,
@@ -145,11 +147,11 @@ export async function run()
 		rolling:          config.session.rolling,
 		sameOrigin:       config.server.sameOrigin,
 		scriptCalls:      ['loadCss', 'loadScript'],
-		secret:           config.session.secret ?? config.secret ?? ephemeralSessionSecret,
+		secret,
 		secure:           config.server.secure ?? 'auto',
 		store:            sessionStore
 	})
-	server.run()
+	await server.run(prepareFormSync(secret, frontScripts))
 	servers.push(server)
 }
 

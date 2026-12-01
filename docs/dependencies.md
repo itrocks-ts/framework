@@ -11,6 +11,52 @@ The framework also supplies [`edit-components`](../../edit-components/docs/depen
 `initCoreTransformers({ editComponents, outputComponents })` for collections marked with `@Component()`.
 The browser entry styles both tables and activates the shared controls on editable rows.
 
+## Collaborative form editing
+
+The framework loads the installed [`@itrocks/sync`](https://github.com/itrocks-ts/sync) package's
+`sync.enabled` configuration and registers its Fastify WebSocket adapter before listening. It loads the
+browser module through the standard container's configured scripts. The module selects existing record edit
+forms using their existing `data-action`, `data-route` and `data-id` attributes. Relationship autocompletes share
+the displayed label and the selected object's identifier together. Temporary component rows and form action controls
+stay local.
+
+An authenticated user gains access to a collaboration room when the server renders that record's editor.
+The framework records the grant in the existing HTTP session and checks the current session on WebSocket
+join. A room is identified by the record's public URL, so direct navigation and partial page navigation
+reach the same room. The default WebSocket path is `/@itrocks/sync`.
+
+The editor highlights the field another window is focused on, including windows signed in with the same
+account. The outline follows the nearest bordered element, table cell or list item. The badge shows the user's
+initials. Hover over it to see the name.
+Text inputs and contenteditable controls also show remote cursors and selections in the participant's colour.
+
+Set `sync.enabled: false` to disable the integration. If the reverse proxy preserves a public prefix such
+as `/my-app`, configure the exact forwarded WebSocket path as `sync.path: /my-app/@itrocks/sync`.
+For a proxy that strips the prefix, the default route applies to the forwarded request.
+
+### Apache reverse proxy
+
+Apache 2.4.47 and later can relay the WebSocket upgrade with `mod_proxy_http`. Add a dedicated
+`ProxyPass` with `upgrade=websocket` before the general application mapping in the same virtual host.
+For an HTTP site mounted at `/showtime/`, with Fastify listening on port 3456, use the following
+configuration.
+
+```apache
+ProxyPass "/showtime/@itrocks/sync" "http://127.0.0.1:3456/@itrocks/sync" upgrade=websocket
+ProxyPass "/showtime/" "http://127.0.0.1:3456/"
+ProxyPassReverse "/showtime/" "http://127.0.0.1:3456/"
+<Location "/showtime/">
+    ProxyPreserveHost On
+    ProxyPassReverseCookiePath "/" "/showtime/"
+    RequestHeader set X-Forwarded-Prefix "/showtime"
+    RequestHeader set X-Forwarded-Proto "http"
+</Location>
+```
+
+Use `https` for `X-Forwarded-Proto` when the public site uses HTTPS. The original host and scheme
+allow the framework to check the browser origin on the WebSocket request and use the same room URL
+as the edit page. The session cookie must cover both the edit page and the WebSocket URL.
+
 ## Property metadata
 
 `propertySelectDependsOn(overrides: Partial<PropertySelectDependencies>)`, exported from

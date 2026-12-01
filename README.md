@@ -82,9 +82,16 @@ including framework URL-valued data attributes. The home container supplies a `<
 and the import map. Application containers must provide the same base element before their scripts and links.
 Application browser code should use base-relative endpoints or resolve them against `document.baseURI`.
 
-For an Apache proxy, use `ProxyPass "/showtime/" "http://127.0.0.1:3456/"` and set the prefix header within that location.
-This mapping removes the prefix before forwarding. For proxies that forward the full public path, set
-`server.proxyKeepsPrefix: true`.
+For an Apache proxy, map `/showtime/` to `http://127.0.0.1:3456/` with `ProxyPass` and set the prefix header
+within that location. This mapping removes the prefix before forwarding. For proxies that forward the full
+public path, set `server.proxyKeepsPrefix: true`. See the [Apache example for Sync](docs/dependencies.md#apache-reverse-proxy)
+if the application uses collaborative editing.
+
+### Collaborative form editing
+
+Install [`@itrocks/sync`](https://github.com/itrocks-ts/sync) to enable collaboration on existing records in
+standard edit forms. The framework reads the package configuration at startup and starts the WebSocket route.
+See [form editing and Sync](docs/dependencies.md#collaborative-form-editing) for the access policy and proxy setup.
 
 ### Request languages
 
