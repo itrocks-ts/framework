@@ -1,5 +1,6 @@
 import { ObjectOrType }          from '@itrocks/class-type'
 import { HtmlContainer }         from '@itrocks/core-transformers'
+import { readOnlyOf }            from '@itrocks/read-only'
 import { ReflectProperty as RP } from '@itrocks/reflect'
 import { applyTransformer }      from '@itrocks/transformer'
 import { EDIT, HTML, OUTPUT }    from '@itrocks/transformer'
@@ -8,7 +9,12 @@ import { ReflectClass }          from './reflect-class'
 type FormControl = <T extends object>(value: unknown, target: ObjectOrType<T>, property: keyof T)
 	=> Promise<unknown>
 
-let formControl: FormControl = (value, object, property) => applyTransformer(value, object, property, HTML, EDIT)
+let formControl: FormControl = (value, object, property) => editValue(value, object, property, HTML)
+
+function editValue<T extends object>(value: unknown, object: ObjectOrType<T>, property: keyof T, format: string)
+{
+	return applyTransformer(value, object, property, format, readOnlyOf(object, property) ? OUTPUT : [EDIT, OUTPUT])
+}
 
 export function formControlDependsOn(render: FormControl): void
 {
@@ -28,16 +34,26 @@ export class ReflectProperty<T extends object, K extends keyof T = keyof T> exte
 	async edit(format: string = HTML): Promise<any>
 	{
 		const object = this.object ?? this.class.type
-		const value  = this.object ? this.object[this.name] : undefined
+		if (await this.invisible(format, EDIT)) return ''
+		const value = this.object ? this.object[this.name] : undefined
 		return (format === HTML)
 			? formControl<T>(await value, object, this.name)
-			: applyTransformer<T>(await value, object, this.name, format, EDIT)
+			: editValue<T>(await value, object, this.name, format)
+	}
+
+	private async invisible(format: string, action: typeof EDIT | typeof OUTPUT)
+	{
+		// Property view needs the composed reflection classes.
+		const { visibilityOf } = require('@itrocks/property-view') as typeof import('@itrocks/property-view')
+		const visibility = await visibilityOf(this.object ?? this.class.type, this.name, format, action, () => this.value)
+		return visibility === 'invisible'
 	}
 
 	async output(format: string = HTML, askFor?: HtmlContainer): Promise<any>
 	{
 		const object = this.object ?? this.class.type
-		const value  = this.object ? await this.object[this.name] : undefined
+		if (await this.invisible(format, OUTPUT)) return ''
+		const value = this.object ? await this.object[this.name] : undefined
 		return applyTransformer<T>(value, object, this.name, format, OUTPUT, askFor)
 	}
 

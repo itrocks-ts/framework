@@ -128,6 +128,25 @@ test('routed business classes need no selector root registration', async () => {
 		.context('/property-select/template', ''), { code: 'forbidden' })
 })
 
+test('the property selector skips unconditional output invisibility and keeps value-dependent fields', async () => {
+	const { Invisible } = require('@itrocks/property-view')
+	const { HTML, OUTPUT } = require('@itrocks/transformer')
+	class VisibilityInvoice extends Invoice {}
+	File(require.resolve('./fixtures/invoice.js'))(VisibilityInvoice)
+	Invisible(HTML, OUTPUT)(VisibilityInvoice.prototype, 'billing')
+	Invisible({ formats: [HTML], exceptInList: true })(VisibilityInvoice.prototype, 'delivery')
+	Invisible(HTML, OUTPUT, 'if_empty')(VisibilityInvoice.prototype, 'number')
+	const provider = new ReflectionMetadataProvider({ visibility: { type: VisibilityInvoice } })
+
+	const context = await provider.context('visibility', '')
+	assert.ok(!context.properties.some(property => property.name === 'billing'))
+	assert.ok(context.properties.some(property => property.name === 'delivery'))
+	assert.ok(context.properties.some(property => property.name === 'number'))
+	assert.equal((await provider.resolve('visibility', 'delivery')).path, 'delivery')
+	await assert.rejects(provider.resolve('visibility', 'billing'), { code: 'forbidden' })
+	await assert.rejects(provider.resolve('visibility', 'billing.city'), { code: 'forbidden' })
+})
+
 // Every assertion below uses public ports and actual composed metadata; no business record is constructed.
 test('META-01 metadata relation facts, inheritance and logical inverse/N-N are serialisable', async () => {
 	const provider = new ReflectionMetadataProvider(roots)

@@ -44,6 +44,7 @@
 		"@itrocks/property-type": "latest",
 		"@itrocks/property-view": "latest",
 		"@itrocks/real-viewport-height": "latest",
+		"@itrocks/read-only": "latest",
 		"@itrocks/reflect": "latest",
 		"@itrocks/reflect-path": "latest",
 		"@itrocks/rename": "latest",
@@ -125,5 +126,5 @@
 		"build:test": "tsc -p test/tsconfig.json",
 		"test": "npm run build && npm run build:test && node --test test/*.test.js test/*.test.mjs"
 	},
-	"version": "0.26.0"
+	"version": "0.27.0"
 }

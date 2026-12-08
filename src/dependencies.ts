@@ -24,6 +24,7 @@ import { propertyTranslateDependsOn }       from '@itrocks/property-translate'
 import { setPropertyTranslateTransformers } from '@itrocks/property-translate/transformers'
 import { displayOf }                        from '@itrocks/property-view'
 import { initOrderedProperties }            from '@itrocks/property-view'
+import { visibilityOf }                     from '@itrocks/property-view'
 import { toColumn }                         from '@itrocks/rename'
 import { toCssId, toField }                 from '@itrocks/rename'
 import { Headers }                          from '@itrocks/request-response'
@@ -57,6 +58,7 @@ import { bindSqlProjection }    from './sql-projection'
 
 async function propertyOutput<T extends object>(object: T, property: keyof T): Promise<string>
 {
+	if ((await visibilityOf(object, property, HTML, OUTPUT, () => object[property])) === 'invisible') return ''
 	return applyTransformer(await object[property], object, property, HTML, OUTPUT)
 }
 

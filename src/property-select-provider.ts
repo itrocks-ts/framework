@@ -10,6 +10,7 @@ import { normalisePath }       from '@itrocks/property-select'
 import { ObjectContext }       from '@itrocks/property-select'
 import { PropertyDescription } from '@itrocks/property-select'
 import { resolveDestination }  from '@itrocks/route'
+import { HTML, LIST }          from '@itrocks/transformer'
 import { tr }                  from '@itrocks/translate'
 import { createHash }          from 'node:crypto'
 import { MetadataRoot }        from './property-select'
@@ -104,7 +105,9 @@ export class ReflectionMetadataProvider implements MetadataProvider
 		const context = new ReflectClass(target)
 		const names = this.names(context)
 		const properties: PropertyDescription[] = []
+		const { visibilityOf } = require('@itrocks/property-view') as typeof import('@itrocks/property-view')
 		for (const name of names) {
+			if (visibilityOf(target, name as never, HTML, LIST) === 'invisible') continue
 			const full = path ? `${path}.${name}` : name
 			if (await this.allowed(root, full, signal)) properties.push(this.description(context, name, full, names))
 		}
@@ -189,7 +192,16 @@ export class ReflectionMetadataProvider implements MetadataProvider
 	{
 		const reflection = require('@itrocks/reflect-path') as typeof import('@itrocks/reflect-path')
 		const { PropertyPathError, resolvePropertyPath } = reflection
-		try { return resolvePropertyPath(new ReflectClass(type), path) }
+		const { visibilityOf } = require('@itrocks/property-view') as typeof import('@itrocks/property-view')
+		try {
+			const resolved = resolvePropertyPath(new ReflectClass(type), path)
+			if (resolved.segments.some(segment =>
+				visibilityOf(segment.class.type, segment.name, HTML, LIST) === 'invisible'
+			)) {
+				throw new MetadataError('forbidden')
+			}
+			return resolved
+		}
 		catch (error) {
 			if (!(error instanceof PropertyPathError)) throw error
 			throw new MetadataError(error.code === 'terminal-traversal' ? 'invalid-path' : error.code)
