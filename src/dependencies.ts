@@ -108,7 +108,7 @@ export function bind()
 	})
 
 	routeDependsOn({
-		calculate: (target: Type) => routes.summarize(fileOf(target).slice(appDir.length, -3))
+		calculate: (target: Type) => routes.summarize(fileOf(target).slice(appDir.length, -3).replaceAll('\\', '/'))
 	})
 
 	propertyTranslateDependsOn({
