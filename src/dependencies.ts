@@ -1,7 +1,7 @@
 import { initLazyLoading } from '@itrocks/lazy-loading'
 initLazyLoading()
 
-import { Action }                           from '@itrocks/action'
+import { actionDependsOn }                  from '@itrocks/action'
 import { Request }                          from '@itrocks/action-request'
 import { appDir }                           from '@itrocks/app-dir'
 import { resolveFilePath }                  from '@itrocks/app-dir'
@@ -130,7 +130,7 @@ export function bind()
 
 	bindCustomList()
 
-	Action.prototype.htmlTemplateResponse = async function(
+	actionDependsOn({ htmlTemplateResponse: async function(
 		data: any, request: Request, templateFile: string, statusCode = 200, headers: Headers = {}
 	) {
 		const containerData = Object.assign(defaultContainerData(request), this)
@@ -146,7 +146,7 @@ export function bind()
 			await allowFormSync(request, data)
 		}
 		return this.htmlResponse(html, statusCode, headers)
-	}
+	} })
 
 }
 

@@ -1,4 +1,4 @@
-import { Action }                     from '@itrocks/action'
+import { isActionType }               from '@itrocks/action'
 import { Request }                    from '@itrocks/action-request'
 import { Type }                       from '@itrocks/class-type'
 import { baseType }                   from '@itrocks/class-type'
@@ -35,7 +35,7 @@ function routeType(root: RootId): Type | undefined
 {
 	if (!root.startsWith('/')) return
 	const type = routes.resolve(root)
-	return isAnyType(type) && type !== Action && !(type.prototype instanceof Action) ? type : undefined
+	return isAnyType(type) && !isActionType(type) ? type : undefined
 }
 
 export { MetadataError }                 from './property-select-provider'

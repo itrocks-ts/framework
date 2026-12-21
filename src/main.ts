@@ -1,4 +1,4 @@
-import { Action }                 from '@itrocks/action'
+import { isActionType }           from '@itrocks/action'
 import { needOf }                 from '@itrocks/action'
 import { actionRequestDependsOn } from '@itrocks/action-request'
 import { InvalidSelectionError }  from '@itrocks/action-request'
@@ -119,7 +119,7 @@ export async function run()
 	await loadRoutes(routes, config.routes ?? {})
 	actionRequestDependsOn({
 		getModule:      routes.resolve.bind(routes),
-		isDomainObject: object => isAnyType(object) && !(object.prototype instanceof Action)
+		isDomainObject: object => isAnyType(object) && !isActionType(object)
 	})
 	bindListSelection({ runList: execute, transaction: sessionTransaction })
 
