@@ -109,8 +109,9 @@ translate:
 
 The language stored in `request.session.language` takes precedence. Otherwise, the framework negotiates the
 `Accept-Language` header, matching an exact locale first and then its base language. Unsupported values fall back to
-`defaultLanguage`. The framework loads each `<language>.csv` catalog directly; English needs no catalog because it is
-the source language. Every response includes `Content-Language` and varies on `Accept-Language`.
+`defaultLanguage`. The framework loads each `<language>.csv` catalog from installed packages in dependency order,
+then from the application’s `app/` directory and root. Application entries override package entries. English needs
+no catalog because it is the source language. Every response includes `Content-Language` and varies on `Accept-Language`.
 
 Catalog rows contain lowercase, context-free fragments. Sentence periods stay in templates so the translation engine
 can translate each sentence independently and restore contextual capitalization.

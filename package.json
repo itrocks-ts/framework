@@ -25,6 +25,7 @@
 		"@itrocks/data-path": "latest",
 		"@itrocks/decorator": "latest",
 		"@itrocks/default-action-workflow": "latest",
+		"@itrocks/dependency": "latest",
 		"@itrocks/edit-components": "latest",
 		"@itrocks/fastify": "latest",
 		"@itrocks/fastify-file-session-store": "latest",
@@ -126,5 +127,5 @@
 		"build:test": "tsc -p test/tsconfig.json",
 		"test": "npm run build && npm run build:test && node --test test/*.test.js test/*.test.mjs"
 	},
-	"version": "0.27.2"
+	"version": "0.27.3"
 }
