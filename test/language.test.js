@@ -48,6 +48,12 @@ test('loads package catalogs in dependency order before application overrides', 
 		await fs.mkdir(require('node:path').dirname(path), { recursive: true })
 		await fs.writeFile(path, contents)
 	}
+	// Only the feature is visible at the root; its base catalog is a private pnpm dependency.
+	const baseDirectory = join(directory, 'node_modules/.pnpm/catalog-base@1/node_modules/catalog-base')
+	await fs.mkdir(require('node:path').dirname(baseDirectory), { recursive: true })
+	await fs.rename(join(directory, 'node_modules/catalog-base'), baseDirectory)
+	await fs.mkdir(join(directory, 'node_modules/catalog-feature/node_modules'), { recursive: true })
+	await fs.symlink(baseDirectory, join(directory, 'node_modules/catalog-feature/node_modules/catalog-base'), 'junction')
 	app.appDir = directory
 	config.translate = { defaultLanguage: 'en-US', supportedLanguages: ['en-US', 'fr-FR'] }
 	configureLanguages()

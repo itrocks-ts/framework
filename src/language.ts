@@ -1,11 +1,11 @@
-import { appDir }         from '@itrocks/app-dir'
-import { config }         from '@itrocks/config'
-import { dependencies }   from '@itrocks/dependency'
-import { Request }        from '@itrocks/request-response'
-import { trInit }         from '@itrocks/translate'
-import { trLoad }         from '@itrocks/translate'
-import { trWithLanguage } from '@itrocks/translate'
-import { join }           from 'node:path'
+import { appDir }                from '@itrocks/app-dir'
+import { config }                from '@itrocks/config'
+import { dependencyDirectories } from '@itrocks/dependency'
+import { Request }               from '@itrocks/request-response'
+import { trInit }                from '@itrocks/translate'
+import { trLoad }                from '@itrocks/translate'
+import { trWithLanguage }        from '@itrocks/translate'
+import { join }                  from 'node:path'
 
 type LanguageConfiguration = {
 	defaultLanguage?:    string
@@ -40,9 +40,8 @@ export function configureLanguages()
 	trInit(defaultLanguage)
 
 	loading = (async () => {
-		const modules = await dependencies(appDir, { allowCycles: true })
 		const directories = [
-			...modules.map(module => join(appDir, 'node_modules', module)),
+			...await dependencyDirectories(appDir, { allowCycles: true }),
 			join(appDir, 'app'),
 			appDir
 		]
