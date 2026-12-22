@@ -88,13 +88,13 @@ export function relationshipOf(table: TableDefinition, column: string, property:
 	if (!mapping && ((fact.cardinality === 'many-to-many') || conventionalCollection)) {
 		const left  = tableOf(table)
 		const right = tableOf(target)
-		if ((left === right) || (toColumn(left) === toColumn(right))) {
-			throw new RelationshipError('unsupported-relationship', column)
-		}
 		mapping = {
 			leftColumn: 'id', rightColumn: 'id',
-			through: { leftColumn: toColumn(left) + '_id', rightColumn: toColumn(right) + '_id',
-				table: joinTableName(left, right) }
+			through: {
+				leftColumn:  toColumn(left) + '_id',
+				rightColumn: (left === right) ? 'related_id' : (toColumn(right) + '_id'),
+				table:       joinTableName(left, right)
+			}
 		}
 	}
 	if (!mapping) {
