@@ -11,6 +11,8 @@ import { RelationshipError }       from '@itrocks/sql-join'
 import { RelationshipMapping }     from '@itrocks/sql-join'
 import { sqlJoinDependsOn }        from '@itrocks/sql-join'
 import { storeOf }                 from '@itrocks/store'
+import { jsonColumnOf }            from './json'
+import { jsonMultiplicityOf }      from './json'
 import { ColumnDefinition }        from './sql-join-dependencies'
 import { columnDefinitionOf }      from './sql-join-dependencies'
 import { columnDefinitionsOf }     from './sql-join-dependencies'
@@ -33,21 +35,39 @@ const dependencies: SqlRelationshipDependencies = { mappingOf: () => undefined }
 export function bindSqlJoins(): void
 {
 	sqlJoinDependsOn<TableDefinition, ColumnDefinition>({
-		columnDefinitionOf, columnDefinitionsOf, columnOf, componentOf, isCollection, isScalar,
+		columnDefinitionOf,
+		columnDefinitionsOf,
+		columnOf,
+		componentOf,
+		embeddedColumnOf: jsonColumnOf,
+		isCollection,
+		isScalar,
 		multiplicityOf: property => {
-			try { return resolvePropertyPath(property.class, [String(property.name)]).targetMultiplicity }
+			const jsonMultiplicity = jsonMultiplicityOf(property)
+			if (jsonMultiplicity) return jsonMultiplicity
+			try {
+				return resolvePropertyPath(property.class, [String(property.name)]).targetMultiplicity
+			}
 			catch (error) {
-				if (!(error instanceof PropertyPathError)) throw error
-				throw new RelationshipError(error.code === 'ambiguous-type' ? 'ambiguous-type'
-					: error.code === 'invalid-path' ? 'invalid-path' : 'unsupported-relationship', error.path)
+				if (!(error instanceof PropertyPathError)) {
+					throw error
+				}
+				const code =
+					(error.code === 'ambiguous-type') ? 'ambiguous-type' :
+					(error.code === 'invalid-path')   ? 'invalid-path'   :
+					'unsupported-relationship'
+				throw new RelationshipError(code, error.path)
 			}
 		},
-		relationshipOf, requiredOf, rightColumnDefinitionOf,
+		relationshipOf,
+		requiredOf,
+		rightColumnDefinitionOf,
 		storedAsValueOf: property => {
 			const target = tableDefinitionOf(property)
 			return !!target && !storeOf(target)
 		},
-		tableDefinitionOf, tableOf
+		tableDefinitionOf,
+		tableOf
 	})
 }
 
@@ -55,10 +75,14 @@ export function relationshipOf(table: TableDefinition, column: string, property:
 {
 	const fact   = property.relation
 	const target = tableDefinitionOf(property)
-	if (!fact || !target) throw new RelationshipError('unsupported-relationship', column)
+	if (!fact || !target) {
+		throw new RelationshipError('unsupported-relationship', column)
+	}
 	const multiplicity = fact.targetMultiplicity
-	if (((multiplicity === 'many') && ['many-to-one', 'one-to-one'].includes(fact.cardinality))
-		|| ((multiplicity === 'one') && ['one-to-many', 'many-to-many'].includes(fact.cardinality))) {
+	if (
+		((multiplicity === 'many') && ['many-to-one', 'one-to-one'].includes(fact.cardinality))
+		|| ((multiplicity === 'one') && ['one-to-many', 'many-to-many'].includes(fact.cardinality))
+	) {
 		throw new RelationshipError('unsupported-relationship', column)
 	}
 	let mapping = dependencies.mappingOf(property)
@@ -66,7 +90,9 @@ export function relationshipOf(table: TableDefinition, column: string, property:
 	if (!mapping && fact.inverse) {
 		// A qualified identity is explicit; arbitrary catalogue ids require a schema mapping.
 		const prefix = `${target.name}.`
-		const name = fact.inverse.startsWith(prefix) ? fact.inverse.slice(prefix.length) : fact.inverse
+		const name   = fact.inverse.startsWith(prefix)
+			? fact.inverse.slice(prefix.length)
+			: fact.inverse
 		inverse = columnDefinitionOf(target, name)
 		const inverseTarget = inverse && tableDefinitionOf(inverse)
 		if (!inverse || !inverseTarget || !inherits(table, inverseTarget)) {
@@ -79,7 +105,9 @@ export function relationshipOf(table: TableDefinition, column: string, property:
 			const candidateTarget = tableDefinitionOf(candidate)
 			return candidateTarget && inherits(table, candidateTarget)
 		})
-		if (candidates.length > 1) throw new RelationshipError('unsupported-relationship', column)
+		if (candidates.length > 1) {
+			throw new RelationshipError('unsupported-relationship', column)
+		}
 		inverse = candidates[0]
 	}
 	const conventionalCollection = (fact.cardinality === 'unknown')
@@ -89,11 +117,14 @@ export function relationshipOf(table: TableDefinition, column: string, property:
 		const left  = tableOf(table)
 		const right = tableOf(target)
 		mapping = {
-			leftColumn: 'id', rightColumn: 'id',
-			through: {
+			leftColumn:  'id',
+			rightColumn: 'id',
+			through:     {
 				leftColumn:  toColumn(left) + '_id',
-				rightColumn: (left === right) ? 'related_id' : (toColumn(right) + '_id'),
-				table:       joinTableName(left, right)
+				rightColumn: (left === right)
+					? 'related_id'
+					: (toColumn(right) + '_id'),
+				table: joinTableName(left, right)
 			}
 		}
 	}
@@ -125,7 +156,9 @@ export function relationshipOf(table: TableDefinition, column: string, property:
 		}
 	}
 	return {
-		...mapping, cardinality, inverse: fact.inverse ?? (inverse ? `${target.name}.${String(inverse.name)}` : undefined),
+		...mapping,
+		cardinality,
+		inverse: fact.inverse ?? (inverse ? `${target.name}.${String(inverse.name)}` : undefined),
 		multiplicity,
 		optional: fact.optional || !requiredOf(table, column)
 	}

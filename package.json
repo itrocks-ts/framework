@@ -44,14 +44,15 @@
 		"@itrocks/property-translate": "latest",
 		"@itrocks/property-type": "latest",
 		"@itrocks/property-view": "latest",
-		"@itrocks/real-viewport-height": "latest",
 		"@itrocks/read-only": "latest",
+		"@itrocks/real-viewport-height": "latest",
 		"@itrocks/reflect": "latest",
 		"@itrocks/reflect-path": "latest",
 		"@itrocks/rename": "latest",
 		"@itrocks/request-response": "latest",
 		"@itrocks/required": "latest",
 		"@itrocks/route": "latest",
+		"@itrocks/schema-to-mysql": "latest",
 		"@itrocks/session": "latest",
 		"@itrocks/sql-build": "latest",
 		"@itrocks/sql-functions": "latest",
@@ -127,5 +128,5 @@
 		"build:test": "tsc -p test/tsconfig.json",
 		"test": "npm run build && npm run build:test && node --test test/*.test.js test/*.test.mjs"
 	},
-	"version": "0.28.1"
+	"version": "0.29.0"
 }

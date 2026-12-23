@@ -11,6 +11,8 @@ import { IGNORE }            from '@itrocks/transformer'
 import { READ }              from '@itrocks/transformer'
 import { SAVE }              from '@itrocks/transformer'
 import { SQL }               from '@itrocks/transformer'
+import { jsonColumnSql }     from './json'
+import { jsonPredicateSql }  from './json'
 import { ColumnDefinition }  from './sql-join-dependencies'
 import { columnOf }          from './sql-join-dependencies'
 import { bindSqlJoins }      from './sql-relationships'
@@ -18,16 +20,21 @@ import { bindSqlJoins }      from './sql-relationships'
 export function bindSqlProjection(): void
 {
 	mysqlDependsOn({
-		applyReadTransformer: async function(data, property, object) {
+		applyReadTransformer: async function (data, property, object)
+		{
 			const value = await applyTransformer(data[property.toString()], object, property, SQL, READ, data)
 			if ((value !== IGNORE) && Reflect.getOwnMetadata(PROTECT_GET, object, metadataNameOf(property))) {
 				Reflect.deleteMetadata(PROTECT_GET, object, metadataNameOf(property))
 			}
 			return value
 		},
-		applySaveTransformer: async function(object, property, data) {
+		applySaveTransformer: async function (object, property, data)
+		{
 			const value = Reflect.getMetadata(PROTECT_GET, object, metadataNameOf(property))
-				? (Object.hasOwn(object, property) ? object[property] : undefined)
+				? (Object.hasOwn(object, property)
+					? object[property]
+					: undefined
+				)
 				: await object[property]
 			return applyTransformer(value, object, property, SQL, SAVE, data)
 		},
@@ -39,6 +46,6 @@ export function bindSqlProjection(): void
 		storeOf:                storeOf
 	})
 
-	sqlBuildDependsOn<ColumnDefinition>({ columnOf })
+	sqlBuildDependsOn<ColumnDefinition>({ columnOf, columnSqlOf: jsonColumnSql, predicateSqlOf: jsonPredicateSql })
 	bindSqlJoins()
 }
