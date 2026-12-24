@@ -19,6 +19,7 @@ import { XTargetHoldOn }         from '@itrocks/xtarget/hold-on.js'
 import { XTargetMainTarget }     from '@itrocks/xtarget/main-target.js'
 import { XTargetModifier }       from '@itrocks/xtarget/modifier.js'
 import { XTargetSecureClick }    from '@itrocks/xtarget/secure-click.js'
+import { XTargetWaitStyles }     from '@itrocks/xtarget/wait-styles.js'
 import { XTargetDefaultOptions } from '@itrocks/xtarget/xtarget.js'
 
 import { enhanceListBreadcrumb } from './custom-list.js'
@@ -37,7 +38,7 @@ build<HTMLOListElement>('#notifications', notifications)
 
 XTargetDefaultOptions({ plugins: [
 	XTargetBeginEnd, XTargetComposite, XTargetDefaultTarget, XTargetHead, XTargetHeadersSize,
-	XTargetHistory, XTargetHoldOn, XTargetMainTarget, XTargetModifier, XTargetSecureClick
+	XTargetHistory, XTargetHoldOn, XTargetMainTarget, XTargetModifier, XTargetSecureClick, XTargetWaitStyles
 ] })
 buildXTarget()
 
