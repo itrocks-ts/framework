@@ -1,5 +1,7 @@
 import { ObjectOrType }          from '@itrocks/class-type'
+import { componentOf }           from '@itrocks/composition'
 import { HtmlContainer }         from '@itrocks/core-transformers'
+import { CollectionType }        from '@itrocks/property-type'
 import { readOnlyOf }            from '@itrocks/read-only'
 import { ReflectProperty as RP } from '@itrocks/reflect'
 import { applyTransformer }      from '@itrocks/transformer'
@@ -35,6 +37,9 @@ export class ReflectProperty<T extends object, K extends keyof T = keyof T> exte
 	{
 		const object = this.object ?? this.class.type
 		if (await this.invisible(format, EDIT)) return ''
+		if ((format === HTML) && this.subFields && readOnlyOf(object, this.name)) {
+			return this.output(format)
+		}
 		const value = this.object ? this.object[this.name] : undefined
 		return (format === HTML)
 			? formControl<T>(await value, object, this.name)
@@ -65,6 +70,20 @@ export class ReflectProperty<T extends object, K extends keyof T = keyof T> exte
 	async outputOptionalContainer(format: string = HTML)
 	{
 		return this.output(format, new HtmlContainer(false))
+	}
+
+	get singleField()
+	{
+		return !this.subFields
+	}
+
+	get subFields()
+	{
+		const { SubFields, subFormOf } = require('@itrocks/property-view') as typeof import('@itrocks/property-view')
+		const target = this.object ?? this.class.type
+		return (subFormOf(target, this.name) === SubFields)
+			&& componentOf(target, this.name)
+			&& (this.type instanceof CollectionType)
 	}
 
 }
