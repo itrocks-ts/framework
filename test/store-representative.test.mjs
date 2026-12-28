@@ -4,7 +4,17 @@ import { test }          from 'node:test'
 
 const require = createRequire(import.meta.url)
 const { Store } = require('../cjs/store-representative.js')
+const { File } = require('@itrocks/class-file')
+const { ReflectClass } = require('@itrocks/reflect')
 const { JSON: STORE_JSON, storeFormatOf, storeOf } = require('@itrocks/store')
+
+test('discovers stored properties when the module file is registered after the decorator', () => {
+	const filename = require.resolve('./fixtures/city.js')
+	const { City } = require(filename)
+	Store()(City)
+	File(filename)(City)
+	assert.equal(new ReflectClass(City).propertyTypes.name.type, String)
+})
 
 test('forwards JSON and explicit property storage', () =>
 {

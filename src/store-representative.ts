@@ -1,3 +1,4 @@
+import { fileOf }              from '@itrocks/class-file'
 import { Type }                from '@itrocks/class-type'
 import { representativeOf }    from '@itrocks/class-view'
 import { JSON }                from '@itrocks/store'
@@ -33,7 +34,10 @@ export function Store(name: PropertyStore = '', second?: string | typeof JSON)
 		if ((name === JSON) || (second !== undefined)) {
 			throw new TypeError('@Store(JSON) requires a property')
 		}
-		representativeOf(target as Type)
+		// During module evaluation, class-file registers the file only after the decorators have run.
+		if (fileOf(target)) {
+			representativeOf(target as Type)
+		}
 		SuperStore(name)(target as Type)
 	}
 }
