@@ -15,6 +15,7 @@ import { initCollection }                   from '@itrocks/collection'
 import { config }                           from '@itrocks/config'
 import { initCoreTransformers }             from '@itrocks/core-transformers'
 import { initStoreTransformers }            from '@itrocks/core-transformers'
+import { storeOutput }                      from '@itrocks/core-transformers'
 import { initFileTransformers }             from '@itrocks/file'
 import { formControl }                      from '@itrocks/form-controls'
 import { initListProperties }               from '@itrocks/list-properties'
@@ -40,6 +41,7 @@ import { templateDependsOn }                from '@itrocks/template'
 import { applyTransformer }                 from '@itrocks/transformer'
 import { HTML, IGNORE }                     from '@itrocks/transformer'
 import { OUTPUT }                           from '@itrocks/transformer'
+import { resolveTransformer }               from '@itrocks/transformer'
 import { lang }                             from '@itrocks/translate'
 import { tr }                               from '@itrocks/translate'
 import { format, parse }                    from 'date-fns'
@@ -56,16 +58,26 @@ import { bindPropertySelect }   from './property-select'
 import { formControlDependsOn } from './reflect-property'
 import { bindSqlProjection }    from './sql-projection'
 
-async function propertyOutput<T extends object>(object: T, property: keyof T): Promise<string>
+async function propertyOutput<T extends object>(object: T, property: keyof T, inLabel = false): Promise<string>
 {
 	if ((await visibilityOf(object, property, HTML, OUTPUT, () => object[property])) === 'invisible') return ''
-	return applyTransformer(await object[property], object, property, HTML, OUTPUT)
+	const value = await object[property]
+	if (inLabel && (resolveTransformer(object, property, HTML, OUTPUT) === storeOutput)) {
+		return value
+			? representativeValueOf(value as object)
+			: ''
+	}
+	return applyTransformer(value, object, property, HTML, OUTPUT)
 }
 
 export function bind()
 {
 
-	classViewDependsOn({ propertyOutput, requiredOf, tr })
+	classViewDependsOn({
+		propertyOutput: (object, property) => propertyOutput(object, property, true),
+		requiredOf,
+		tr
+	})
 	formControlDependsOn(formControl)
 
 	if (config.dataSource) {
